@@ -140,6 +140,8 @@ input[type=text]{font:inherit;border:1px solid var(--line);border-radius:10px;pa
 .ecard{position:relative}.ecard .favmark{display:none;position:absolute;top:8px;right:10px;font-size:18px;color:#e0567f;line-height:1}.ecard.fav .favmark{display:block}
 .favbtn{margin-left:8px;vertical-align:middle}.speakbtn[aria-pressed="true"]{background:#e9e1fb;border-color:#8b6cc9;color:#5b3a86}.favbtn[aria-pressed="true"]{background:#fde3ec;border-color:#e0567f;color:#b8325b}
 .booktools{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 14px}
+#bookSeg button{white-space:nowrap}
+@media (max-width:480px){#bookSeg{display:flex;flex-wrap:wrap;justify-content:center;border-radius:22px}#bookSeg button{padding:7px 9px}}
 .booksort{display:inline-flex;align-items:center;gap:6px}
 .booksort select{font:inherit;color:var(--plum);border:1px solid var(--line);border-radius:999px;padding:7px 12px;background:#fff;cursor:pointer}
 .ecard .mh{display:none;color:var(--plum);font-weight:600;margin-top:2px}
@@ -2988,7 +2990,7 @@ function screenBook(){const t=curTier();
   app().innerHTML=`<section class="screen"><div class="section-head"><div><div class="opt-label">Gem encyclopedia</div><h2>${S.unlocked.length} of ${GEMS.length} gems discovered</h2>${bookProgressHTML()}</div>
     <div class="muted small">Tap a gem to read where it comes from. Locked gems unlock as you finish atelier levels.</div></div>
     <div class="booktools"><input type="search" id="bookQ" placeholder="Search gems, minerals, places or birth months (e.g. Brazil, July)" aria-label="Search the encyclopedia" autocomplete="off" value="${esc(BOOK_F.q)}">
-      <div class="seg" id="bookSeg" role="group" aria-label="Show">${[['all','All'],['found','Discovered'],['locked','Locked'],['fav','♥ Favourites']].map(([v,l])=>`<button data-bf="${v}" class="${BOOK_F.show===v?'on':''}" aria-pressed="${BOOK_F.show===v}">${l}</button>`).join('')}</div>
+      <div class="seg" id="bookSeg" role="group" aria-label="Show">${[['all','All'],['found','Discovered'],['locked','Locked'],['fav','♥ Favourites'],['month','🎂 '+MONTHS[new Date().getMonth()]]].map(([v,l])=>`<button data-bf="${v}" class="${BOOK_F.show===v?'on':''}" aria-pressed="${BOOK_F.show===v}"${v==='month'?` title="Birthstones for ${MONTHS[new Date().getMonth()]}" aria-label="${MONTHS[new Date().getMonth()]} birthstones"`:''}>${l}</button>`).join('')}</div>
       <label class="booksort small muted">Sort <select id="bookSort" aria-label="Sort gems">${BOOK_SORTS.map(([v,l])=>`<option value="${v}" ${BOOK_F.sort===v?'selected':''}>${l}</option>`).join('')}</select></label>
       <button class="btn small" id="quizBtn" title="Five quick questions about the gems you have discovered">🧠 Gem quiz</button>
       <button class="btn small" id="randGemBtn" title="Open the story of a random discovered gem, ones you have not read yet first">🎲 Random gem</button>
@@ -2997,7 +2999,7 @@ function screenBook(){const t=curTier();
   $$('[data-g]').forEach(b=>b.onclick=()=>openInfo(b.dataset.g,{list:$$('.ecard').filter(x=>!x.hidden).map(x=>x.dataset.g)}));
   const norm=x=>String(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
   const apply=()=>{const q=norm(BOOK_F.q.trim());let n=0;$$('.ecard').forEach(b=>{const g=GEM[b.dataset.g],u=S.unlocked.includes(g.id);
-      const okShow=BOOK_F.show==='all'||(BOOK_F.show==='fav'?u&&isFav(g.id):(BOOK_F.show==='found')===u);const okQ=!q||norm([g.name,g.family,...g.src.map(s=>s.n),birthMonth(g.id)&&('birthstone '+birthMonth(g.id))].join(' | ')).includes(q);
+      const okShow=BOOK_F.show==='all'||(BOOK_F.show==='month'?BIRTH[g.id]===new Date().getMonth()+1:BOOK_F.show==='fav'?u&&isFav(g.id):(BOOK_F.show==='found')===u);const okQ=!q||norm([g.name,g.family,...g.src.map(s=>s.n),birthMonth(g.id)&&('birthstone '+birthMonth(g.id))].join(' | ')).includes(q);
       b.hidden=!(okShow&&okQ);if(!b.hidden)n++;});
     $('#bookCount').textContent=n===GEMS.length?'':n?`${n} gem${n===1?'':'s'} shown`:BOOK_F.show==='fav'&&!S.favs.length?'No favourites yet. Open a gem and tap ♡ Favourite.':'No gems match. Try another word.';};
   BOOK_REFRESH=()=>{if($('#bookGrid'))apply();};
