@@ -320,6 +320,16 @@ header.top{background:rgba(255,250,253,.62);backdrop-filter:blur(16px) saturate(
 .stagewrap{background:radial-gradient(70% 55% at 50% 35%,#fff 0,#ffeef7 55%,#f1e6ff 100%);border:3px solid #fff;border-radius:30px;box-shadow:0 14px 36px rgba(169,139,255,.18),inset 0 0 50px rgba(255,179,209,.25)}
 .stage-mascot{position:absolute;right:10px;bottom:10px;width:64px;height:64px;pointer-events:none;filter:drop-shadow(0 6px 8px rgba(194,65,127,.28));animation:bob 3.2s ease-in-out infinite}
 .stage-mascot.hop{animation:hop .6s var(--bounce)}
+.stage-gemmy{position:absolute;right:10px;bottom:10px;width:64px;height:64px;padding:0;margin:0;border:0;background:none;border-radius:50%;cursor:pointer;z-index:3;-webkit-tap-highlight-color:transparent}
+.stage-gemmy .stage-mascot{position:static;width:100%;height:100%;display:block}
+.stage-gemmy:hover .stage-mascot{filter:drop-shadow(0 6px 10px rgba(194,65,127,.45))}
+.stage-gemmy:focus-visible{outline:3px solid #e2b04a;outline-offset:2px}
+.gemmy-say{position:absolute;right:12px;bottom:84px;z-index:3;max-width:min(280px,calc(100% - 24px));background:#fff;color:var(--plum);border:2px solid #ffd1e6;border-radius:18px;padding:9px 13px 10px;font-size:13.5px;line-height:1.4;box-shadow:0 10px 24px rgba(194,65,127,.2);text-align:left;cursor:pointer}
+.gemmy-say[hidden]{display:none}
+.gemmy-say.on{animation:pop .28s var(--bounce)}
+.gemmy-say:after{content:"";position:absolute;right:24px;bottom:-9px;border:9px solid transparent;border-top-color:#fff;border-bottom:0}
+.gemmy-say b{display:block;font-family:var(--serif);font-size:14.5px;color:#c2417f;margin-bottom:2px}
+.gemmy-say .gs-more{display:block;margin-top:5px;font-size:11.5px;color:#a77fc7;font-weight:600}
 .tag{background:rgba(255,255,255,.78);border:2px solid #fff;box-shadow:var(--soft);font-weight:600;color:var(--plum)}
 .mirrortag[aria-pressed="true"]{background:linear-gradient(135deg,#ff8fbf,#b993ff);border-color:#fff}
 .progress{height:12px;background:rgba(255,255,255,.8);box-shadow:inset 0 1px 3px rgba(194,65,127,.18);border:1px solid #fff}
@@ -388,6 +398,7 @@ input[type=text]{border-radius:14px}
   .mcard{padding:14px;border-radius:22px}.mcard .t{font-size:18px}.mcard.feature .t{font-size:22px}
   .mcard .ico{width:32px;height:32px;font-size:17px;border-radius:12px}
   .stage-mascot{width:50px;height:50px}
+  .stage-gemmy{width:50px;height:50px}.gemmy-say{bottom:66px;font-size:12.5px;padding:8px 11px 9px}
   .brand .mascot-mini{width:28px;height:28px}
 }
 @media (max-width:420px){.menu-cards{grid-template-columns:1fr}.mcard.feature:before{display:none}}
@@ -2229,6 +2240,16 @@ function mascotSVG(cls,mood){const id='gm'+(++_gemUid);const happy=mood==='happy
   <path d="M44,59 Q50,66 56,59" fill="#fff" stroke="#5b3a86" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M86,10 l2,5 5,2 -5,2 -2,5 -2,-5 -5,-2 5,-2z" fill="#fff" stroke="#ffb3d1" stroke-width="1"><animate attributeName="opacity" values="1;.2;1" dur="1.8s" repeatCount="indefinite"/></path>
   <path d="M12,14 l1.4,3.4 3.4,1.4 -3.4,1.4 -1.4,3.4 -1.4,-3.4 -3.4,-1.4 3.4,-1.4z" fill="#fff" stroke="#c39bff" stroke-width="1"><animate attributeName="opacity" values=".2;1;.2" dur="2.3s" repeatCount="indefinite"/></path></svg>`;}
+/* 💬 Gemmy's gem facts: tap Gemmy on the stage for a real fun fact about a gem you have discovered (no repeats until all are told; nothing saved) */
+let GEMMY_Q=[];
+function gemmyNextGem(){const found=GEMS.filter(g=>g.fact&&S.unlocked.includes(g.id));if(!found.length)return null;
+  GEMMY_Q=GEMMY_Q.filter(id=>found.some(g=>g.id===id));if(!GEMMY_Q.length)GEMMY_Q=qShuf(found.map(g=>g.id));return GEM[GEMMY_Q.shift()];}
+function gemmyFact(wrap){const say=$('.gemmy-say',wrap);if(!say)return;const g=gemmyNextGem();
+  say.innerHTML=g?`<b>💎 ${esc(g.name)}</b>${esc(g.fact)}<span class="gs-more" aria-hidden="true">Tap Gemmy again for another fact ♡</span>`:'<b>💎 Hi, I’m Gemmy!</b>Place your first gem and I’ll tell you a secret about it.';
+  say.hidden=false;say.classList.remove('on');void say.offsetWidth;say.classList.add('on');
+  const mm=$('.stage-mascot',wrap);if(mm&&!REDUCED_MOTION()){mm.classList.remove('hop');void mm.getBoundingClientRect();mm.classList.add('hop');}
+  try{AudioFX.soft();}catch(e){}
+  clearTimeout(say._t);say._t=setTimeout(()=>{say.hidden=true;},Math.min(16000,6000+(g?g.fact.length*45:0)));}
 const REDUCED_MOTION=()=>!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 /* falling hearts & stars over the whole screen (skipped when the system asks for less motion) */
 function snowBurst(){if(REDUCED_MOTION())return;const el=document.createElement('div');el.className='kconf';el.setAttribute('aria-hidden','true');
@@ -2525,8 +2546,10 @@ function showInfoQueue(ids,done){if(!ids.length){done&&done();return;}openInfo(i
 function createStage(host,dress,opts){
   host.innerHTML=`<div class="stagewrap"><svg class="stage" viewBox="0 0 400 640" xmlns="http://www.w3.org/2000/svg"><defs><g></g></defs>
     <g class="stagebg"></g>
-    <g class="world" transform="${WORLD_T}"><g class="dress"></g><g class="guides" fill="none" stroke="none"></g><line class="mirror-line" x1="200" y1="70" x2="200" y2="610" stroke="#b98d3e" stroke-width="1.2" stroke-dasharray="4 4" opacity="0" pointer-events="none"/><g class="spots"></g><g class="gems"></g><g class="fx"></g></g></svg><div class="stage-hud"></div>${mascotSVG('stage-mascot')}</div>`;
+    <g class="world" transform="${WORLD_T}"><g class="dress"></g><g class="guides" fill="none" stroke="none"></g><line class="mirror-line" x1="200" y1="70" x2="200" y2="610" stroke="#b98d3e" stroke-width="1.2" stroke-dasharray="4 4" opacity="0" pointer-events="none"/><g class="spots"></g><g class="gems"></g><g class="fx"></g></g></svg><div class="stage-hud"></div><button type="button" class="stage-gemmy" aria-label="Gemmy: tap for a gem fact" title="Tap Gemmy for a gem fact">${mascotSVG('stage-mascot')}</button><div class="gemmy-say" role="status" aria-live="polite" hidden></div></div>`;
   const wrap=host.firstChild, svg=$('svg',wrap), defs=$('defs',svg);
+  const gb=$('.stage-gemmy',wrap);if(gb)gb.onclick=e=>{e.stopPropagation();gemmyFact(wrap);};
+  const gsay=$('.gemmy-say',wrap);if(gsay)gsay.onclick=()=>{clearTimeout(gsay._t);gsay.hidden=true;};
   const st={wrap,svg,world:$('.world',svg),hud:$('.stage-hud',wrap),dress:null,doll:normDoll((opts&&opts.doll)||curDoll()),G:null,syms:new Set(),spots:[],onTap:null};
   st.setDress=d=>{st.dress=d;const {G,markup,hat,shoe}=dressBody(d,'st',st.doll);st.G=G;
     [...defs.children].forEach(n=>{if(n.dataset&&n.dataset.fab)n.remove();});
@@ -2683,6 +2706,7 @@ function howTo(){modal(`<div style="padding:26px 24px"><h2 style="font-size:34px
    <li>Not sure what to wear? In the designer's <b>👗 Shape</b> tab tap <b>✨ Complete looks</b> for six head-to-toe outfits (dress, fabrics, trendy pieces, extras and backdrop) in different styles, with a star preview for today's challenge. Tap one to wear it (your gems and doll stay, and Undo brings your old outfit back), or 🎲 Shuffle looks for new ideas.</li>
    <li>Every gem card has a pastel map with a numbered heart pin for each mine: hover or tap a place in the list to make its pin bounce, and use 🌍 Whole world / 🔍 Zoom in when the mines are close together.</li>
    <li><b>🔥 Daily challenge:</b> every day has a new style theme (like Galaxy Night or Y2K Pop). Style a look, tap <b>🌟 Walk the runway</b> and three judges rate its colours, style and sparkle out of 100, for up to 5 stars. Walk once a day to grow your streak. Pick a <b>✨ Vibe</b> backdrop and <b>🔥 Trendy pieces</b> (co-ord sets, crop tops, hoodies, corsets, butterfly tops, jackets, hats, bags, necklaces and shoes) in the designer, and tap <b>📲 Story card</b> to download or share a story-sized picture of your look.</li>
+   <li><b>💬 Gemmy’s gem facts:</b> in the designer and in levels, tap Gemmy in the corner of the stage and it tells you a real fun fact about one of the gems you have discovered. Tap again for another one.</li>
    <li><b>💌 Gemmy’s sticker:</b> every day the main menu offers a new cheek sticker. Tap it once to stick it on your doll and earn a little sparkle; come back each day for a sticker streak. In <b>🧸 Doll</b> you can wear any sticker you have already collected. <b>👜 Extras</b> also has glasses and earrings.</li>
    <li><b>❄️ Bundle up:</b> in Extras, tap Bundle up for a knit scarf, earmuffs and mittens (or pick a plaid scarf). Undo puts the old accessories back. Wearing all three earns the Snow Day badge.</li>
    <li><b>🌲 Snowy pines:</b> in the ✨ Vibe tab, pick Snowy pines for a winter clearing with pine trees at both sides, a pale moon and falling snow. It shows behind the doll on the stage, in the gallery and on story cards. The <b>First Snow</b> daily theme asks for that backdrop together with the scarf, earmuffs and mittens.</li>
