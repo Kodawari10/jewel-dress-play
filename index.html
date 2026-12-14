@@ -184,6 +184,7 @@ input[type=text]{font:inherit;border:1px solid var(--line);border-radius:10px;pa
 .relgems{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}.relgem{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:13px;font-weight:700;color:var(--plum);background:#fff;border:1px solid #ecd3b5;border-radius:999px;padding:2px 10px 2px 3px;cursor:pointer}.relgem svg{width:24px;height:24px;display:block}.relgem:hover{background:#fdf1e4}.relgem.locked{color:#8a7f86;border-style:dashed}.relgem.locked svg{opacity:.45;filter:grayscale(.7)}
 .quiz .qstep{margin:6px 0 4px}.quiz .qgem{width:64px;height:64px;margin:6px 0}.quiz .qgem svg{width:100%;height:100%}.quiz .qq{font-family:var(--serif);font-size:24px;color:var(--plum);margin:6px 0 12px}
 .quiz .qety{position:relative;margin:4px 0 14px;padding:12px 16px 12px 40px;border-radius:18px;background:linear-gradient(135deg,#fff4fb,#f3eeff);border:2px dashed #f4b6d8;color:var(--plum);font-size:15px;line-height:1.45;font-style:italic}.quiz .qety::before{content:'📜';position:absolute;left:12px;top:10px;font-style:normal;font-size:18px}
+.quiz .qplace{display:flex;align-items:center;gap:10px;margin:4px 0 14px;padding:12px 16px;border-radius:18px;background:linear-gradient(135deg,#e9fbf3,#e6f2ff);border:2px dashed #9edcc4;color:var(--plum);font-size:16px;font-weight:700;line-height:1.35}.quiz .qpin{display:inline-grid;place-items:center;flex:none;width:34px;height:34px;border-radius:50%;background:#fff;box-shadow:0 3px 0 #f4b6d8;font-size:18px;animation:qpinHop 1.6s ease-in-out infinite}@keyframes qpinHop{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}@media (prefers-reduced-motion:reduce){.quiz .qpin{animation:none}}
 .qopts{display:grid;gap:8px}.qopt{display:flex;align-items:center;gap:10px;font:inherit;font-size:16px;font-weight:700;color:var(--plum);text-align:left;background:#fff;border:1px solid #ecd3b5;border-radius:16px;padding:8px 14px;cursor:pointer;min-height:48px}
 .qopt svg{width:34px;height:34px;flex:none}.qopt:hover:not(:disabled){background:#fdf1e4}.qopt:disabled{cursor:default}.qopt.right{background:#e8f6ec;border-color:#5aa874}.qopt.right::after{content:"✓";margin-left:auto;color:#2f7d4a}
 .qopt.wrong{background:#fdecef;border-color:#d9788c}.qopt.wrong::after{content:"✕";margin-left:auto;color:#b0435a}.qopt:disabled:not(.right):not(.wrong){opacity:.6}.qfb p{line-height:1.5;margin:12px 0 10px}.qscore{font-size:18px}
@@ -2700,7 +2701,7 @@ function howTo(){modal(`<div style="padding:26px 24px"><h2 style="font-size:34px
    <li><b>Finding gems:</b> once you have ten or more, type in <b>Find a gem…</b> above the palette (a name or mineral, like “beryl”) or tap <b>♥</b> to show just your favourites; press Enter to pick the first match.</li>
    <li>Tap the small <b>i</b> on any gem to read its story: the meaning of its name, its mineral, what gives it colour, its hardness and a <b>world map</b> of where it is mined. Under <b>Gem relatives</b>, tap a gem made of the same mineral (like ruby and sapphire, both corundum) to compare them. Tap <b>♡ Favourite</b> to keep it in your ♥ Favourites in the encyclopedia, or <b>🔊 Read aloud</b> to hear its story (tap <b>⏹ Stop</b> to stop).</li>
    <li><b>🎲 Random gem:</b> in the encyclopedia, open the story of a random discovered gem (ones you have not read yet come first), then keep browsing with Prev/Next.</li>
-   <li><b>🧠 Gem quiz:</b> in the encyclopedia, answer five quick questions about the gems you have discovered (their mineral family, which is harder, birthstone months, and 📜 which gem a name story belongs to). Your best score is saved.</li>
+   <li><b>🧠 Gem quiz:</b> in the encyclopedia, answer five quick questions about the gems you have discovered (their mineral family, which is harder, birthstone months, 📜 which gem a name story belongs to, and 📍 which gem is famously mined in a place). Your best score is saved.</li>
    <li>In <b>Create your own dress</b> you design everything yourself, then save it to your gallery or download it as a PNG. Your dress is worn by a fashion doll: in <b>🧸 Doll</b> pick her skin tone, hairstyle, hair colour, eye colour and a photo-booth pose (saved with each dress). The controls are grouped into eight sections (👗 Shape, 🧵 Fabric, 🔥 Trendy, 👜 Extras, 🎀 Cute, ✨ Vibe, 🧸 Doll and 💎 Gems; use the arrow keys to switch between them), and the bar above the dress always has Place / Erase, Undo, Redo, Clear, Save, Story card and Runway. On a phone the sections open in a sheet at the bottom; tap the open section again to fold it away and see the whole dress. Stuck for ideas? <b>🎲 Mix</b> shuffles your look and keeps your gems; tap the <b>🔒 Keep</b> chips (Shape, Colours, Pieces, Hair, Vibe) to lock anything you love first. In your <b>gallery</b>, the little gems under each dress show which gems it uses (most used first); tap one to read its story. Use <b>✏️ Rename</b> to give a saved dress a new name, and if you delete one by mistake, tap <b>Undo</b> in the message that pops up. With two or more saved dresses, the <b>Sort</b> menu orders them by newest, oldest, recently edited, name or number of gems.</li>
    <li><b>🏅 Badges:</b> earn stickers for things you do (your first gem, finding 25 gems, a 3-day runway streak, a perfect quiz, styling your doll and more). Open <b>My badges</b> on the main menu to see your collection and what to earn next.</li>
    <li>Not sure what to wear? In the designer's <b>👗 Shape</b> tab tap <b>✨ Complete looks</b> for six head-to-toe outfits (dress, fabrics, trendy pieces, extras and backdrop) in different styles, with a star preview for today's challenge. Tap one to wear it (your gems and doll stay, and Undo brings your old outfit back), or 🎲 Shuffle looks for new ideas.</li>
@@ -3058,6 +3059,17 @@ const QUIZ_FAM=['quartz','chalcedony','corundum','beryl','garnet','feldspar','to
 const qNorm=x=>String(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const qShuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 const qCap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+/* 📍 "Where in the world?" quiz: famous places tied to one gem (each place is on that gem's story-card map); "no" words keep distractors away from gems mined in the same country or area, "skip" drops look-alikes */
+const QUIZ_WHERE={tanzanite:['Merelani Hills, Tanzania','Merelani',['tanzania']],peridot:['San Carlos Apache Reservation, Arizona, USA','San Carlos',['usa','arizona']],
+  lapis:['Sar-e-Sang, Badakhshan, Afghanistan','Sar-e-Sang',['afghanistan','badakhshan'],['sodalite','hackmanite']],emerald:['Muzo, Colombia','Muzo',['colombia']],
+  opal:['Coober Pedy, South Australia','Coober Pedy',['australia']],jet:['Whitby, Yorkshire, England','Whitby',['england']],turquoise:['Nishapur, Iran','Nishapur',['iran']],
+  amber:['Kaliningrad, on Russia’s Baltic coast','Kaliningrad',['russia','baltic'],['copal']],diamond:['Kimberley, South Africa','Kimberley',['south africa']],
+  larimar:['Barahona, Dominican Republic','Barahona',['dominican']],bluejohn:['Castleton, Derbyshire, England','Castleton',['england'],['fluorite']],
+  imperialtopaz:['Ouro Preto, Minas Gerais, Brazil','Ouro Preto',['brazil']],redberyl:['Wah Wah Mountains, Utah, USA','Wah Wah',['usa','utah']],
+  fireopal:['Querétaro, Mexico','Querétaro',['mexico']],tahitian:['Tuamotu, French Polynesia','Tuamotu',['polynesia']],moldavite:['South Bohemia, Czechia','South Bohemia',['czech','bohemia']],
+  charoite:['Murun massif, Sakha, Russia','Murun',['russia','siberia','sakha']],ammolite:['St. Mary River, Alberta, Canada','St. Mary River',['canada']],
+  coral:['Sardinia, Italy','Sardinia',['italy']],pinkdiamond:['Argyle mine, Western Australia','Argyle',['australia']],sunstone:['Lake County, Oregon, USA','Lake County',['usa','oregon']],
+  jade:['Hpakant, Kachin State, Myanmar','Hpakant',['myanmar','kachin']]};
 function quizQuestion(type,g){
   if(type==='fam'){const r=REL.find(x=>QUIZ_FAM.includes(x[0])&&x[1].includes(g.id));if(!r||qNorm(g.name).includes(r[0]))return null;
     const pair={quartz:'chalcedony',chalcedony:'quartz'};const wrong=qShuf(QUIZ_FAM.filter(f=>f!==r[0]&&f!==pair[r[0]])).slice(0,2);
@@ -3078,10 +3090,15 @@ function quizQuestion(type,g){
     const okWrong=h=>h.id!==g.id&&!kin.has(h.id)&&h.ety&&h.ety!==txt&&!words(h.name).some(w=>gw.has(w)||tn.includes(w)||g3.has(w.slice(0,3)))&&![...stems(h.ety)].some(w=>gs.has(w)); // no look-alike names or shared roots, so only one answer fits
     const pool=GEMS.filter(okWrong);const found=pool.filter(h=>S.unlocked.includes(h.id));const wrong=qShuf(found.length>=2?found:pool).slice(0,2);if(wrong.length<2)return null;
     return{key:'ety:'+g.id,q:'Which gem got its name this way?',quote:txt,opts:qShuf([g,...wrong]).map(x=>({gem:x,label:x.name,ok:x===g})),why:`${g.name}: ${txt}`};}
+  if(type==='where'){const w=QUIZ_WHERE[g.id];if(!w||!g.src.some(x=>x.n.includes(w[1])))return null;const[place,,no,skip=[]]=w;
+    const kin=new Set((REL.find(r=>r[1].includes(g.id))||[null,[g.id]])[1]);const nw=qNorm(g.name).split(/[^a-z]+/).filter(x=>x.length>=4);
+    const okWrong=h=>h.id!==g.id&&!kin.has(h.id)&&!skip.includes(h.id)&&!no.some(k=>qNorm(h.src.map(x=>x.n).join(' | ')).includes(k))&&!qNorm(h.name).split(/[^a-z]+/).some(x=>nw.includes(x));
+    const pool=GEMS.filter(okWrong);const found=pool.filter(h=>S.unlocked.includes(h.id));const wrong=qShuf(found.length>=2?found:pool).slice(0,2);if(wrong.length<2)return null;
+    return{key:'where:'+g.id,q:'Which gem is famously mined here?',place,opts:qShuf([g,...wrong]).map(x=>({gem:x,label:x.name,ok:x===g})),why:`${g.name} comes from ${place}. Look for the pin on its story-card map!`};}
   return null;}
 function quizRound(n){const out=[],keys=new Set();const found=GEMS.filter(g=>S.unlocked.includes(g.id));
-  const all=[];found.forEach(g=>['fam','hard','birth','ety'].forEach(t=>all.push([t,g])));
-  for(const[t,g] of qShuf(all)){if(out.length>=n)break;const q=quizQuestion(t,g);if(q&&!keys.has(q.key)&&!((t==='hard'||t==='ety')&&out.filter(o=>o.key.startsWith(t+':')).length>=2)){keys.add(q.key);out.push(q);}}
+  const all=[];found.forEach(g=>['fam','hard','birth','ety','where'].forEach(t=>all.push([t,g])));
+  for(const[t,g] of qShuf(all)){if(out.length>=n)break;const q=quizQuestion(t,g);if(q&&!keys.has(q.key)&&!((t==='hard'||t==='ety'||t==='where')&&out.filter(o=>o.key.startsWith(t+':')).length>=2)){keys.add(q.key);out.push(q);}}
   return out;}
 let QUIZ=null;
 function openQuiz(){const qs=quizRound(5);if(!qs.length){toast('Discover a few more gems first!');return;}
@@ -3089,7 +3106,7 @@ function openQuiz(){const qs=quizRound(5);if(!qs.length){toast('Discover a few m
   const t=curTier();const body=$('#quizBody',m.el);
   const draw=()=>{const q=QUIZ.qs[QUIZ.i];QUIZ.answered=false;
     body.innerHTML=`<div class="small muted qstep">Question ${QUIZ.i+1} of ${QUIZ.qs.length} · ✨ ${QUIZ.score} right</div>
-      ${q.gem?`<div class="qgem">${gemSVG(q.gem,S.unlocked.includes(q.gem.id)?t:0)}</div>`:''}<h3 class="qq">${esc(q.q)}</h3>${q.quote?`<blockquote class="qety" aria-label="Name story">${esc(q.quote)}</blockquote>`:''}
+      ${q.gem?`<div class="qgem">${gemSVG(q.gem,S.unlocked.includes(q.gem.id)?t:0)}</div>`:''}<h3 class="qq">${esc(q.q)}</h3>${q.quote?`<blockquote class="qety" aria-label="Name story">${esc(q.quote)}</blockquote>`:''}${q.place?`<p class="qplace" aria-label="Place: ${esc(q.place)}"><span class="qpin" aria-hidden="true">📍</span><span>${esc(q.place)}</span></p>`:''}
       <div class="qopts" role="group" aria-label="Answers">${q.opts.map((o,k)=>`<button class="qopt" data-k="${k}">${o.gem?gemSVG(o.gem,S.unlocked.includes(o.gem.id)?t:0):''}<span>${esc(o.label)}</span></button>`).join('')}</div><div class="qfb" id="quizFb"></div>`;
     $$('.qopt',body).forEach(b=>b.onclick=()=>answer(+b.dataset.k));const f=$('.qopt',body);f&&f.focus();};
   const answer=k=>{if(!QUIZ||QUIZ.answered)return;QUIZ.answered=true;const q=QUIZ.qs[QUIZ.i];const ok=q.opts[k].ok;if(ok)QUIZ.score++;
