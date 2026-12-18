@@ -137,6 +137,9 @@ input[type=text]{font:inherit;border:1px solid var(--line);border-radius:10px;pa
 .ecard .n{font-family:var(--serif);font-size:20px;font-weight:700;color:var(--plum)}
 .ecard.locked{opacity:.65}
 .ecard[hidden]{display:none}
+.ecard .newmark{display:none;position:absolute;top:8px;left:8px;padding:2px 8px;border-radius:999px;background:linear-gradient(135deg,#ffe3f1,#ece3ff);border:2px solid #fff;box-shadow:0 2px 6px rgba(194,65,127,.22);color:#b8325b;font-family:var(--sans,inherit);font-size:11px;font-weight:800;line-height:1.3;letter-spacing:.02em;pointer-events:none}.ecard.unread .newmark{display:block;animation:newtw 2.4s ease-in-out infinite}
+@keyframes newtw{0%,100%{transform:rotate(-4deg) scale(1)}50%{transform:rotate(3deg) scale(1.08)}}
+@media (prefers-reduced-motion:reduce){.ecard.unread .newmark{animation:none}}
 .ecard{position:relative}.ecard .favmark{display:none;position:absolute;top:8px;right:10px;font-size:18px;color:#e0567f;line-height:1}.ecard.fav .favmark{display:block}
 .favbtn{margin-left:8px;vertical-align:middle}.speakbtn[aria-pressed="true"]{background:#e9e1fb;border-color:#8b6cc9;color:#5b3a86}.favbtn[aria-pressed="true"]{background:#fde3ec;border-color:#e0567f;color:#b8325b}
 .booktools{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 14px}
@@ -2512,7 +2515,7 @@ const REL=[['quartz',['quartz','amethyst','citrine','ametrine','prasiolite','ros
 function relOf(gid){const r=REL.find(x=>x[1].includes(gid));return r?{label:r[0],ids:r[1].filter(id=>GEM[id])}:null;}
 function openInfo(gid,opts){
   const g=GEM[gid];const locked=!S.unlocked.includes(gid);const t=curTier();
-  if(!locked&&!S.seen.includes(gid)){S.seen.push(gid);save();}
+  if(!locked&&!S.seen.includes(gid)){S.seen.push(gid);save();BOOK_REFRESH&&BOOK_REFRESH();}
   const list=opts&&opts.list&&opts.list.length>1&&opts.list.includes(gid)?opts.list:null;const li=list?list.indexOf(gid):-1;
   const nav=list?`<div class="infonav" role="group" aria-label="Browse gems"><button class="btn small" id="infoPrev" aria-label="Previous gem: ${esc(GEM[list[(li-1+list.length)%list.length]].name)}" title="Previous gem (←)">‹ Prev</button><span class="small muted">${li+1} / ${list.length}</span><button class="btn small" id="infoNext" aria-label="Next gem: ${esc(GEM[list[(li+1)%list.length]].name)}" title="Next gem (→)">Next ›</button></div>`:'';
   const rel=relOf(gid);const t0=curTier();
@@ -3029,18 +3032,18 @@ function screenBook(){const t=curTier();
   app().innerHTML=`<section class="screen"><div class="section-head"><div><div class="opt-label">Gem encyclopedia</div><h2>${S.unlocked.length} of ${GEMS.length} gems discovered</h2>${bookProgressHTML()}</div>
     <div class="muted small">Tap a gem to read where it comes from. Locked gems unlock as you finish atelier levels.</div></div>
     <div class="booktools"><input type="search" id="bookQ" placeholder="Search gems, minerals, places or birth months (e.g. Brazil, July)" aria-label="Search the encyclopedia" autocomplete="off" value="${esc(BOOK_F.q)}">
-      <div class="seg" id="bookSeg" role="group" aria-label="Show">${[['all','All'],['found','Discovered'],['locked','Locked'],['fav','♥ Favourites'],['month','🎂 '+MONTHS[new Date().getMonth()]]].map(([v,l])=>`<button data-bf="${v}" class="${BOOK_F.show===v?'on':''}" aria-pressed="${BOOK_F.show===v}"${v==='month'?` title="Birthstones for ${MONTHS[new Date().getMonth()]}" aria-label="${MONTHS[new Date().getMonth()]} birthstones"`:''}>${l}</button>`).join('')}</div>
+      <div class="seg" id="bookSeg" role="group" aria-label="Show">${[['all','All'],['found','Discovered'],['locked','Locked'],['fav','♥ Favourites'],['month','🎂 '+MONTHS[new Date().getMonth()]]].concat(bookUnread()||BOOK_F.show==='new'?[['new','✨ New']]:[]).map(([v,l])=>`<button data-bf="${v}" class="${BOOK_F.show===v?'on':''}" aria-pressed="${BOOK_F.show===v}"${v==='new'?` title="Discovered gems whose story you have not read yet"`:''}${v==='month'?` title="Birthstones for ${MONTHS[new Date().getMonth()]}" aria-label="${MONTHS[new Date().getMonth()]} birthstones"`:''}>${l}</button>`).join('')}</div>
       <label class="booksort small muted">Sort <select id="bookSort" aria-label="Sort gems">${BOOK_SORTS.map(([v,l])=>`<option value="${v}" ${BOOK_F.sort===v?'selected':''}>${l}</option>`).join('')}</select></label>
       <button class="btn small" id="quizBtn" title="Five quick questions about the gems you have discovered">🧠 Gem quiz</button>
       <button class="btn small" id="randGemBtn" title="Open the story of a random discovered gem, ones you have not read yet first">🎲 Random gem</button>
       <span class="small muted" id="bookCount" aria-live="polite"></span></div>
-    <div class="grid" id="bookGrid">${GEMS_SORTED.map(g=>{const u=S.unlocked.includes(g.id);return `<button class="ecard ${u?'':'locked'} ${u&&isFav(g.id)?'fav':''}" data-g="${g.id}"><span class="favmark" aria-label="Favourite">♥</span>${gemSVG(g,u?t:0)}<div class="n">${esc(g.name)}</div><div class="small muted">${u?esc(g.src.slice(0,2).map(s=>s.n.split(',').pop().trim()).join(' · ')):(msGemAt(g.id)!=null?'🔒 '+msGemAt(g.id).toLocaleString('en')+' gems placed':'🔒 Level '+(unlockLevelOf(g.id)-1))}</div>${u?`<div class="mh small" title="Hardness on the Mohs scale">💪 Mohs ${esc(g.mohsTxt)}</div>`:''}</button>`;}).join('')}</div></section>`;
+    <div class="grid" id="bookGrid">${GEMS_SORTED.map(g=>{const u=S.unlocked.includes(g.id);return `<button class="ecard ${u?'':'locked'} ${u&&isFav(g.id)?'fav':''} ${u&&!S.seen.includes(g.id)?'unread':''}" data-g="${g.id}"><span class="newmark" aria-label="New, not read yet"><span aria-hidden="true">✨</span> New</span><span class="favmark" aria-label="Favourite">♥</span>${gemSVG(g,u?t:0)}<div class="n">${esc(g.name)}</div><div class="small muted">${u?esc(g.src.slice(0,2).map(s=>s.n.split(',').pop().trim()).join(' · ')):(msGemAt(g.id)!=null?'🔒 '+msGemAt(g.id).toLocaleString('en')+' gems placed':'🔒 Level '+(unlockLevelOf(g.id)-1))}</div>${u?`<div class="mh small" title="Hardness on the Mohs scale">💪 Mohs ${esc(g.mohsTxt)}</div>`:''}</button>`;}).join('')}</div></section>`;
   $$('[data-g]').forEach(b=>b.onclick=()=>openInfo(b.dataset.g,{list:$$('.ecard').filter(x=>!x.hidden).map(x=>x.dataset.g)}));
   const norm=x=>String(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-  const apply=()=>{const q=norm(BOOK_F.q.trim());let n=0;$$('.ecard').forEach(b=>{const g=GEM[b.dataset.g],u=S.unlocked.includes(g.id);
-      const okShow=BOOK_F.show==='all'||(BOOK_F.show==='month'?BIRTH[g.id]===new Date().getMonth()+1:BOOK_F.show==='fav'?u&&isFav(g.id):(BOOK_F.show==='found')===u);const okQ=!q||norm([g.name,g.family,...g.src.map(s=>s.n),birthMonth(g.id)&&('birthstone '+birthMonth(g.id))].join(' | ')).includes(q);
+  const apply=()=>{const q=norm(BOOK_F.q.trim());let n=0;$$('.ecard').forEach(b=>{const g=GEM[b.dataset.g],u=S.unlocked.includes(g.id);const unr=u&&!S.seen.includes(g.id);b.classList.toggle('unread',unr);
+      const okShow=BOOK_F.show==='all'||(BOOK_F.show==='new'?unr:false)||BOOK_F.show!=='new'&&((BOOK_F.show==='month'?BIRTH[g.id]===new Date().getMonth()+1:BOOK_F.show==='fav'?u&&isFav(g.id):(BOOK_F.show==='found')===u));const okQ=!q||norm([g.name,g.family,...g.src.map(s=>s.n),birthMonth(g.id)&&('birthstone '+birthMonth(g.id))].join(' | ')).includes(q);
       b.hidden=!(okShow&&okQ);if(!b.hidden)n++;});
-    $('#bookCount').textContent=n===GEMS.length?'':n?`${n} gem${n===1?'':'s'} shown`:BOOK_F.show==='fav'&&!S.favs.length?'No favourites yet. Open a gem and tap ♡ Favourite.':'No gems match. Try another word.';};
+    $('#bookCount').textContent=n===GEMS.length?'':n?`${n} gem${n===1?'':'s'} shown`:BOOK_F.show==='fav'&&!S.favs.length?'No favourites yet. Open a gem and tap ♡ Favourite.':BOOK_F.show==='new'&&!bookUnread()?'All caught up! You have read every gem you discovered ✨':'No gems match. Try another word.';};
   BOOK_REFRESH=()=>{if($('#bookGrid'))apply();};
   const order=()=>{const grid=$('#bookGrid');const cmp=BOOK_CMP[BOOK_F.sort]||BOOK_CMP.rarity;grid.classList.toggle('sort-hard',BOOK_F.sort==='hard'||BOOK_F.sort==='soft');
     $$('.ecard',grid).sort((a,b)=>cmp(GEM[a.dataset.g],GEM[b.dataset.g])||GEM[a.dataset.g].name.localeCompare(GEM[b.dataset.g].name)).forEach(b=>grid.appendChild(b));};
@@ -3064,6 +3067,7 @@ function bookProgressHTML(){const n=S.unlocked.length,pct=Math.round(n/GEMS.leng
   const hint=!nx.locked?'✨ You have discovered every gem in the atelier!':parts.length?'Next: '+parts.join(', or ')+'.':'';
   return `<div class="bookprog"><div class="progress" role="progressbar" aria-label="Gems discovered" aria-valuemin="0" aria-valuemax="${GEMS.length}" aria-valuenow="${n}" aria-valuetext="${n} of ${GEMS.length} gems discovered, ${pct}%"><i style="width:${pct}%"></i></div><div class="small muted" id="bookNext"><b>${pct}%</b> of the collection${hint?' · '+hint:''}</div></div>`;}
 const BOOK_F={q:'',show:'all',sort:'rarity'};let BOOK_REFRESH=null;
+const bookUnread=()=>S.unlocked.filter(id=>GEM[id]&&!S.seen.includes(id)).length;
 const BOOK_SORTS=[['rarity','Rarity'],['name','A–Z'],['hard','Hardest first'],['soft','Softest first'],['colour','Colour']];
 const hueKey=g=>g.c.s<20?1000+(100-g.c.l):g.c.h;
 const BOOK_CMP={rarity:(a,b)=>a.value-b.value,name:(a,b)=>a.name.localeCompare(b.name),hard:(a,b)=>b.mohs-a.mohs,soft:(a,b)=>a.mohs-b.mohs,colour:(a,b)=>hueKey(a)-hueKey(b)};
