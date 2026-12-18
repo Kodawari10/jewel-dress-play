@@ -93,7 +93,7 @@ main{max-width:1280px;margin:0 auto;padding:14px}
 .progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#e2c27d,#b98d3e);border-radius:99px;transition:width .4s}
 .muted{color:var(--muted)} .small{font-size:13px}
 .palette{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;max-height:min(52vh,480px);overflow-y:auto;padding:2px 4px 2px 2px;overscroll-behavior:contain;scrollbar-width:thin}
-.gemchip{position:relative;border:1px solid var(--line);background:#fff;border-radius:14px;padding:6px 4px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;line-height:1.1;text-align:center;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.gemchip{position:relative;border:1px solid var(--line);background:#fff;border-radius:14px;padding:6px 4px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;line-height:1.1;text-align:center;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 .gemchip svg{width:42px;height:42px;pointer-events:none}
 .gemchip.sel{border-color:var(--gold);box-shadow:0 0 0 2px rgba(185,141,62,.35)}
 .palfind{display:flex;gap:6px;align-items:center;margin:0 0 8px}
@@ -525,6 +525,10 @@ input[type=text]{border-radius:14px}
   .sheet-closed #tabBody{display:none}
   .designer .stagewrap svg.stage{max-height:calc(68vh - 205px)}
   .designer.sheet-closed .stagewrap svg.stage{max-height:calc(100vh - 200px)}
+  /* Gems tab: the cut tools eat a 32vh sheet, which was clipping gem names and leaving a sliver that could not scroll */
+  .designer.gems-open:not(.sheet-closed){padding-bottom:calc(32vh + 194px)}
+  .designer.gems-open:not(.sheet-closed) #tabBody{height:calc(32vh + 110px)}
+  .designer.gems-open:not(.sheet-closed) .stagewrap svg.stage{max-height:calc(68vh - 315px)}
   .actbar .abl,.actbar #modeSeg span,.actbar .grow{display:none}.actbar{gap:4px;justify-content:space-between}.actbar .ab{padding:6px 7px;min-width:34px}.actbar .seg button{padding:5px 8px}
   .vibegrid{grid-template-columns:repeat(3,1fr)}.vibegrid .vibechip i{height:34px}
   .dpanel .palette{grid-template-columns:repeat(auto-fill,minmax(56px,1fr))}
@@ -2568,11 +2572,11 @@ function createStage(host,dress,opts){
     $('.guides',svg).innerHTML=Object.entries(G.guides).map(([k,v])=>`<path data-k="${k}" d="${v}"/>`).join('');};
   st.setDoll=dl=>{st.doll=normDoll(dl);if(st.dress)st.setDress(st.dress);};
   st.setVibe=v=>{$('.stagebg',svg).innerHTML=vibeBG(v,'st');};
-  st.ensureSym=(gid,t,c)=>{const k=symId('st',gid,t,c);if(st.syms.has(k))return;st.syms.add(k);const n=document.createElementNS('http://www.w3.org/2000/svg','g');n.innerHTML=gemSymbol(GEM[gid],t,'st',c);defs.appendChild(n);};
-  st.gemEl=q=>{st.ensureSym(q.g,q.t,q.c);const s=q.s;const u=document.createElementNS('http://www.w3.org/2000/svg','use');
+  st.ensureSym=(gid,t,c)=>{if(!GEM[gid])return;const k=symId('st',gid,t,c);if(st.syms.has(k))return;st.syms.add(k);const n=document.createElementNS('http://www.w3.org/2000/svg','g');n.innerHTML=gemSymbol(GEM[gid],t,'st',c);defs.appendChild(n);};
+  st.gemEl=q=>{if(!GEM[q.g])return null;st.ensureSym(q.g,q.t,q.c);const s=q.s;const u=document.createElementNS('http://www.w3.org/2000/svg','use');
     u.setAttribute('href','#'+symId('st',q.g,q.t,q.c));u.setAttribute('x',(q.x-s/2).toFixed(1));u.setAttribute('y',(q.y-s/2).toFixed(1));u.setAttribute('width',s);u.setAttribute('height',s);return u;};
-  st.renderGems=list=>{const g=$('.gems',svg);g.innerHTML='';list.forEach(q=>g.appendChild(st.gemEl(q)));};
-  st.addGem=q=>{const el=st.gemEl(q);$('.gems',svg).appendChild(el);const o=`${q.x}px ${q.y}px`;if(!REDUCED_MOTION()){el.animate([{transform:'scale(0) rotate(-30deg)',opacity:0,transformOrigin:o},{transform:'scale(1.35) rotate(8deg)',opacity:1,offset:.45,transformOrigin:o},{transform:'scale(.88,1.08)',offset:.7,transformOrigin:o},{transform:'scale(1)',opacity:1,transformOrigin:o}],{duration:520,easing:'ease-out'});burst(q.x,q.y,q.s);setFace(svg,'wink',750);
+  st.renderGems=list=>{const g=$('.gems',svg);g.innerHTML='';list.forEach(q=>{const el=st.gemEl(q);if(el)g.appendChild(el);});};
+  st.addGem=q=>{const el=st.gemEl(q);if(!el)return;$('.gems',svg).appendChild(el);const o=`${q.x}px ${q.y}px`;if(!REDUCED_MOTION()){el.animate([{transform:'scale(0) rotate(-30deg)',opacity:0,transformOrigin:o},{transform:'scale(1.35) rotate(8deg)',opacity:1,offset:.45,transformOrigin:o},{transform:'scale(.88,1.08)',offset:.7,transformOrigin:o},{transform:'scale(1)',opacity:1,transformOrigin:o}],{duration:520,easing:'ease-out'});burst(q.x,q.y,q.s);setFace(svg,'wink',750);
     const mm=$('.stage-mascot',wrap);if(mm){mm.classList.remove('hop');void mm.getBoundingClientRect();mm.classList.add('hop');}}};
   st.toSvg=(cx,cy)=>{const r=svg.getBoundingClientRect();if(cx<r.left||cx>r.right||cy<r.top||cy>r.bottom)return null;const m=st.world.getScreenCTM();if(!m)return null;const p=new DOMPoint(cx,cy).matrixTransform(m.inverse());return{x:p.x,y:p.y};};
   st.onFabric=(x,y)=>{const ps=$$('.dress .fab',svg);if(!ps.length)return false;try{return ps.some(p=>p.isPointInFill(new DOMPoint(x,y)));}catch(e){return y>90&&y<st.G.H+10&&Math.abs(x-200)<st.G.hw+10;}};
@@ -2765,8 +2769,9 @@ function backupModal(){const md=modal(`<div style="padding:26px 24px" class="bac
     out.querySelector('#bkCancel').onclick=()=>{out.innerHTML='';};
     out.querySelector('#bkRestore').onclick=()=>{AudioFX.soft();restoreBackup(b);};};}
 /* ---------- level play ---------- */
-let PLAY=null;
+let PLAY=null, levelBusy=false;
 function screenPlay(){
+  levelBusy=false;
   const spec=levelSpec(S.level);const t=spec.tier;
   app().innerHTML=`<section class="screen play">
    <aside class="panel left"><div class="opt-label">Level ${S.level}</div><h3>${esc(spec.preset.name)}</h3>
@@ -2796,6 +2801,9 @@ function screenPlay(){
   const setMode=m=>{mode=m;stage.setErasing(m==='erase');$$('#modeSeg button').forEach(b=>{b.classList.toggle('on',b.dataset.m===m);b.setAttribute('aria-pressed',b.dataset.m===m);});upd();};
   $$('#modeSeg button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
   ON_MS=()=>{drawPal();};
+  let finishT=null;
+  const maybeFinish=()=>{if(finishT||levelBusy||!P.spots||!P.spots.length||!P.spots.every(s=>s.filled))return;
+    finishT=setTimeout(()=>{finishT=null;if(SCREEN!=='play'||S.progress!==P||!P.spots.every(s=>s.filled))return;levelComplete();},450);};
   const place=(gid,p,cx,cy,drop)=>{
     if(mode==='erase'){ed.eraseAt(p,'start');ed.eraseAt(null,'end');return;}
     const hc=ed.hitCenter(p);if(hc>=0&&!drop){ed.removeWithToast(hc);return;}
@@ -2806,7 +2814,7 @@ function screenPlay(){
     else if(stage.onFabric(p.x,p.y)){const q={g:gid,x:+p.x.toFixed(1),y:+p.y.toFixed(1),s:12,t};P.gems.push(q);ed.pushAdd(q);stage.addGem(q);const pts=Math.max(1,Math.round(g.value*.3));S.points+=pts;stage.float(cx,cy,'+'+pts);AudioFX.chime();}
     else{toast('Set your gems on the dress fabric');return;}
     save();hud();upd();countPlaced(1);
-    if(P.spots.every(s=>s.filled))setTimeout(levelComplete,450);
+    maybeFinish();
   };
   const upd=()=>{const f=P.spots.filter(s=>s.filled).length;$('#prog').style.width=(f/P.spots.length*100)+'%';$('#progTxt').textContent=`${f} of ${P.spots.length} spots set · ${P.gems.length} gems on the dress`;
     stage.hud.innerHTML=`<span class="tag">${mode==='erase'?'🧽 Eraser: tap or drag over gems':'💎 '+esc(GEM[P.sel]?GEM[P.sel].name:'')}</span><span class="tag">${f}/${P.spots.length}</span>`;};
@@ -2818,9 +2826,13 @@ function screenPlay(){
   // first visit: introduce starter gems
   const unseen=S.unlocked.filter(id=>!S.seen.includes(id));
   if(S.level===1&&unseen.length===START_GEMS.length)setTimeout(()=>{toast('Tap the i on a gem to learn its story ✨',3500);},600);
+  maybeFinish();
 }
 function levelComplete(){
-  const spec=levelSpec(S.level);const P=S.progress;const oldTier=curTier();
+  const P=S.progress;
+  if(levelBusy||!P||P.level!==S.level||!Array.isArray(P.spots)||!P.spots.length||!P.spots.every(s=>s.filled))return;
+  levelBusy=true;
+  const spec=levelSpec(S.level);const oldTier=curTier();
   const bonus=100*S.level;S.points+=bonus;
   GALLERY.unshift({id:'d'+Date.now().toString(36),name:`Level ${S.level}: ${spec.preset.name}`,dress:JSON.parse(JSON.stringify(spec.dress)),gems:P.gems.map(({g,x,y,s,t,c})=>({g,x,y,s,t,c})),tier:oldTier,created:Date.now(),from:'level'});saveGallery();
   const unl=spec.unlocks.filter(id=>!S.unlocked.includes(id));S.unlocked.push(...unl);
@@ -2907,7 +2919,7 @@ function screenDesign(arg){
   const D=S.draft; D.gems=D.gems||[]; normDress(D.dress); let tab=DTAB&&DSECS.some(x=>x[0]===DTAB)?DTAB:D.gems.length?'gems':'shape'; let size=16, mode='place', cut='natural', part='skirt';
   let sel=D.sel&&S.unlocked.includes(D.sel)?D.sel:S.unlocked[S.unlocked.length-1];
   const sheetOpen=DSHEET;
-  app().innerHTML=`<section class="screen play designer${sheetOpen?'':' sheet-closed'}">
+  app().innerHTML=`<section class="screen play designer${sheetOpen?'':' sheet-closed'}${tab==='gems'&&sheetOpen?' gems-open':''}">
     <aside class="panel left dpanel" aria-label="Design controls"><div class="dtabs" role="tablist" aria-label="Design sections">${DSECS.map(([k,ic,l,h])=>`<button role="tab" id="dt-${k}" data-tab="${k}" aria-controls="tabBody" aria-selected="false" tabindex="-1" title="${l}: ${h}"><i aria-hidden="true">${ic}</i><span>${l}</span></button>`).join('')}</div><div id="tabBody" role="tabpanel" tabindex="-1"></div></aside>
     <div class="center"><div class="actbar" role="toolbar" aria-label="Dress tools">
       <div class="seg" id="modeSeg" role="group" aria-label="Tool"><button data-m="place" class="${mode==='place'?'on':''}" aria-pressed="${mode==='place'}" title="Place gems">💎<span> Place</span></button><button data-m="erase" class="${mode==='erase'?'on':''}" aria-pressed="${mode==='erase'}" title="Eraser: drag over gems to remove several">🧽<span> Erase</span></button></div>
@@ -2932,6 +2944,7 @@ function screenDesign(arg){
   const row=(label,html,cls)=>`<div class="orow"><div class="opt-label">${label}</div><div class="chips${cls?' '+cls:''}">${html}</div></div>`;
   const nextBtn=()=>{const ix=DSECS.findIndex(x=>x[0]===tab);const n=DSECS[ix+1];return n?`<button class="btn small primary nextsec" id="nextSec" data-next="${n[0]}">Next: ${n[1]} ${n[2]} →</button>`:'';};
   const renderTab=()=>{if(tab==='design')tab='shape';DTAB=tab;
+    const root=$('.designer');if(root)root.classList.toggle('gems-open',tab==='gems'&&!root.classList.contains('sheet-closed'));
     $$('[data-tab]').forEach(b=>{const on=b.dataset.tab===tab;b.classList.toggle('on',on);b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;});
     const tb=$('#tabBody');const sec=DSECS.find(x=>x[0]===tab);tb.setAttribute('aria-labelledby','dt-'+tab);
     const same=tb.dataset.sec===tab,sc=tb.scrollTop,fk=focusKey(document.activeElement,tb);tb.dataset.sec=tab;
@@ -3011,7 +3024,7 @@ function screenDesign(arg){
     const pts=Math.max(1,Math.round(GEM[sel].value*.2))*qs.length;S.points+=pts;stage.float(cx,cy,'+'+pts);hud();persist();};
   stage.onTap=place;stage.setMirror(!!S.mirror);
   const scr=$('.designer');
-  $$('[data-tab]').forEach(b=>{b.onclick=()=>{if(b.dataset.tab===tab&&matchMedia('(max-width:760px)').matches){DSHEET=!DSHEET;scr.classList.toggle('sheet-closed',!DSHEET);b.setAttribute('aria-expanded',DSHEET);return;}tab=b.dataset.tab;if(!DSHEET){DSHEET=true;scr.classList.remove('sheet-closed');}renderTab();};
+  $$('[data-tab]').forEach(b=>{b.onclick=()=>{if(b.dataset.tab===tab&&matchMedia('(max-width:760px)').matches){DSHEET=!DSHEET;scr.classList.toggle('sheet-closed',!DSHEET);scr.classList.toggle('gems-open',tab==='gems'&&DSHEET);b.setAttribute('aria-expanded',DSHEET);return;}tab=b.dataset.tab;if(!DSHEET){DSHEET=true;scr.classList.remove('sheet-closed');}renderTab();};
     b.onkeydown=e=>{const ks=DSECS.map(x=>x[0]);let ix=ks.indexOf(b.dataset.tab);if(e.key==='ArrowRight'||e.key==='ArrowDown')ix=(ix+1)%ks.length;else if(e.key==='ArrowLeft'||e.key==='ArrowUp')ix=(ix+ks.length-1)%ks.length;else if(e.key==='Home')ix=0;else if(e.key==='End')ix=ks.length-1;else return;e.preventDefault();tab=ks[ix];renderTab();$('#dt-'+tab).focus();};});
   $('#dname').oninput=e=>{D.name=e.target.value;persist();};
   $('#saveBtn').onclick=()=>{saveDraftToGallery();toast('Saved to your gallery ✨');info();};
@@ -3141,13 +3154,14 @@ function openQuiz(){const qs=quizRound(5);if(!qs.length){toast('Discover a few m
     if(e.ctrlKey||e.metaKey||e.altKey||e.repeat||QUIZ.answered||!$('.qopt',body))return;const n=+e.key;if(n>=1&&n<=QUIZ.qs[QUIZ.i].opts.length){e.preventDefault();answer(n-1);}}); // number keys answer
   draw();}
 /* ---------- gallery ---------- */
+function savedWhen(d){const t=d&&d.created?new Date(d.created):null;return t&&!isNaN(+t)?t.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'';}
 function screenGallery(){
   app().innerHTML=`<section class="screen"><div class="section-head"><div><div class="opt-label">My gallery</div><h2>${GALLERY.length} saved dress${GALLERY.length===1?'':'es'}</h2></div>
     <button class="btn primary" data-go="design">✂️ Create a new dress</button></div>
     ${GALLERY.length?'':'<p class="muted">Nothing here yet. Finish an atelier level or save a dress from the designer.</p>'}
     ${GALLERY.length>1?`<div class="booktools"><label class="booksort small muted">Sort <select id="galSort" aria-label="Sort saved dresses">${GAL_SORTS.map(([v,l])=>`<option value="${v}" ${GAL_SORT===v?'selected':''}>${l}</option>`).join('')}</select></label></div>`:''}
     <div class="grid" id="galGrid" style="grid-template-columns:repeat(auto-fill,minmax(210px,1fr))">${galleryView().map(([d,i])=>`<div class="gcard" data-i="${i}"><div class="thumb">${dressSVG(d,{prefix:'gal'+i})}</div>
-      <div class="meta"><div class="n">${esc(d.name)}</div><div class="small muted">${d.runway?`<span class="gstars" title="Runway: ${d.runway.stars} of 5 stars">${starsTxt(d.runway.stars)}</span> `:''}${d.gems.length} gems · ${new Date(d.created).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}</div>${gemsUsedHTML(d)}</div>
+      <div class="meta"><div class="n">${esc(d.name)}</div><div class="small muted">${d.runway?`<span class="gstars" title="Runway: ${d.runway.stars} of 5 stars">${starsTxt(d.runway.stars)}</span> `:''}${d.gems.length} gems${savedWhen(d)?' · '+savedWhen(d):''}</div>${gemsUsedHTML(d)}</div>
       <div class="acts"><button class="btn small" data-a="edit">Edit</button><button class="btn small" data-a="ren" title="Rename this dress" aria-label="Rename ${esc(d.name)}">✏️ Rename</button><button class="btn small" data-a="dup" title="Make a copy of this dress to try a variation" aria-label="Copy ${esc(d.name)}">📋 Copy</button><button class="btn small" data-a="png">⬇︎ PNG</button><button class="btn small" data-a="card" title="Story-sized picture to share" aria-label="Story card of ${esc(d.name)}">📲 Card</button><button class="btn small" data-a="del" title="Delete this dress (you can undo)" aria-label="Delete ${esc(d.name)}">🗑</button></div></div>`).join('')}</div></section>`;
   $$('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
   const gs=$('#galSort');if(gs)gs.onchange=e=>{GAL_SORT=e.target.value;screenGallery();const g=$('#galSort');g&&g.focus();};
