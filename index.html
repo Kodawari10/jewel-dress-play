@@ -394,6 +394,11 @@ input[type=text]{border-radius:14px}
 @keyframes toastIn{from{opacity:0;transform:translate(-50%,20px) scale(.85)}to{opacity:1;transform:translate(-50%,0)}}
 .float{color:#ff5fa8;font-family:var(--serif);font-size:17px;text-shadow:0 1px 0 #fff,0 0 6px #fff}
 .mscele .conf i{font-size:22px}
+.qstars{display:flex;gap:6px;justify-content:center;margin:4px 0 2px;font-size:30px;line-height:1}
+.qstar{display:inline-block;animation:qstarpop .45s cubic-bezier(.3,1.6,.5,1) both}
+.qstar.off{color:#d9c8e8;opacity:.7}
+@keyframes qstarpop{from{transform:scale(0) rotate(-30deg);opacity:0}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.qstar{animation:none}}
 /* confetti (hearts and stars) for completed dresses */
 .kconf{position:fixed;inset:0;z-index:95;pointer-events:none;overflow:hidden}
 .kconf i{position:absolute;top:-34px;font-style:normal;animation:kfall 2.8s cubic-bezier(.3,.6,.5,1) forwards;text-shadow:0 1px 2px rgba(0,0,0,.12)}
@@ -3146,7 +3151,7 @@ function openQuiz(){const qs=quizRound(5);if(!qs.length){toast('Discover a few m
     const nb=$('#quizNext',body);nb.onclick=()=>{if(last)finish();else{QUIZ.i++;draw();}};nb.focus();};
   const finish=()=>{const n=QUIZ.qs.length,s=QUIZ.score;const best=Math.max(S.quizBest||0,s);const isNew=s>(S.quizBest||0);S.quizBest=best;save();
     if(s===n)AudioFX.fanfare();else AudioFX.chime();
-    body.innerHTML=`<h3 class="qq">${s===n?'Perfect! 💎':s>=n/2?'Lovely work! ✨':'Good try! 🌸'}</h3><p class="qscore">You got <b>${s}</b> of ${n} right.</p>
+    body.innerHTML=`<h3 class="qq">${s===n?'Perfect! 💎':s>=n/2?'Lovely work! ✨':'Good try! 🌸'}</h3><div class="qstars" role="img" aria-label="${s} of ${n} stars">${Array.from({length:n},(_,i)=>`<span class="qstar ${i<s?'on':'off'}" style="animation-delay:${i*.12}s" aria-hidden="true">${i<s?'⭐':'☆'}</span>`).join('')}</div><p class="qscore">You got <b>${s}</b> of ${n} right.</p>
       <p class="small muted">${isNew&&s?'New best score!':'Best score: '+best+' of 5'} Every question comes from the gems you have discovered, so new gems bring new questions.</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px"><button class="btn primary small" id="quizAgain">Play again</button><button class="btn small" id="quizDone">Done</button></div>`;
     $('#quizAgain',body).onclick=()=>{const qs2=quizRound(5);QUIZ={qs:qs2,i:0,score:0,answered:false,res:[]};draw();};$('#quizDone',body).onclick=()=>m.close();$('#quizAgain',body).focus();};
